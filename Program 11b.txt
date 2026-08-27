@@ -1,0 +1,51 @@
+Program 11b:
+
+import java.util.concurrent.TimeUnit;
+
+public class TokenBucket {
+    private int capacity;
+    private int tokens;
+    private long lastRefillTime;
+    private long refillRate;
+
+    public TokenBucket(int capacity, long refillRate, TimeUnit unit) {
+        this.capacity = capacity;
+        this.tokens = capacity;
+        this.refillRate = unit.toNanos(refillRate);
+        this.lastRefillTime = System.nanoTime();
+    }
+
+    public synchronized boolean tryAcquire() {
+        refill();
+        if (tokens > 0) {
+            tokens--;
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    private void refill() {
+        long now = System.nanoTime();
+        long timeElapsed = now - lastRefillTime;
+        long tokensToAdd = timeElapsed / refillRate;
+
+        if (tokensToAdd > 0) {
+            tokens = Math.min(capacity, tokens + (int) tokensToAdd);
+            lastRefillTime = now;
+        }
+    }
+
+    public static void main(String args[]) throws InterruptedException {
+        TokenBucket bucket = new TokenBucket(10, 1, TimeUnit.SECONDS);
+
+        for (int i = 0; i < 15; i++) {
+            if (bucket.tryAcquire()) {
+                System.out.println("Request allowed at " + System.currentTimeMillis());
+            } else {
+                System.out.println("Request denied at " + System.currentTimeMillis());
+            }
+            Thread.sleep(1000);
+        }
+    }
+}

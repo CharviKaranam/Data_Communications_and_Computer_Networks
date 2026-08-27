@@ -1,0 +1,100 @@
+program 5:
+
+Aim :  
+implementation of error detection and error  correction techniques 
+
+Program:
+import java.util.*;
+class Hamming
+{
+    public static void main(String args[])
+    {
+        Scanner sc = new Scanner(System.in);
+        System.out.println("Enter the number of bits for hamming code:");
+        int n = sc.nextInt();
+        int data[] = new int[n];
+        System.out.println("Enter the bits:");
+        for(int i = 0; i < n; i++)
+            data[i] = sc.nextInt();
+        System.out.println("Data entered is:");
+        for(int i = 0; i < n; i++)
+            System.out.print(data[i]);
+        System.out.println();
+
+        int r = 0;
+        while((int)Math.pow(2, r) < (n + r + 1))
+            r++;
+        int hamming_code[] = new int[n + r + 1];
+
+        for(int i = 1, j = 0; i < hamming_code.length; i++)
+        {
+            if(i == (int)Math.pow(2, j))
+            {
+                hamming_code[i] = 0;
+                j++;
+            }
+            else
+            {
+                hamming_code[i] = data[--n];
+            }
+        }
+
+        for(int i = 0; i < r; i++)
+        {
+            int position = (int)Math.pow(2, i);
+            int parity = 0;
+            for(int j = 1; j < hamming_code.length; j++)
+            {
+                if(((j >> i) & 1) == 1)
+                    parity = parity ^ hamming_code[j];
+            }
+            hamming_code[position] = parity;
+        }
+
+        System.out.println("Hamming code is:");
+        for(int i = hamming_code.length - 1; i >= 1; i--)
+            System.out.print(hamming_code[i]);
+        System.out.println();
+
+        System.out.println("Enter the received code:");
+        int received[] = new int[hamming_code.length];
+        for(int i = hamming_code.length - 1; i >= 1; i--)
+            received[i] = sc.nextInt();
+
+        int error_location = 0;
+        for(int i = 0; i < r; i++)
+        {
+            int position = (int)Math.pow(2, i);
+            int parity = 0;
+            for(int j = 1; j < received.length; j++)
+            {
+                if(((j >> i) & 1) == 1)
+                    parity = parity ^ received[j];
+            }
+            error_location += (parity * position);
+        }
+
+        if(error_location != 0)
+        {
+            System.out.println("Error at position: " + error_location);
+            received[error_location] = received[error_location] ^ 1;
+            System.out.println("Corrected code is:");
+            for(int i = received.length - 1; i >= 1; i--)
+                System.out.print(received[i]);
+            System.out.println();
+        }
+        else
+        {
+            System.out.println("No error in received data");
+        }
+
+        System.out.println("Extract the data from hamming code:");
+        System.out.print("Data: ");
+        for(int i = 1; i < received.length; i++)
+        {
+            if((i & (i - 1)) != 0)
+                System.out.print(received[i]);
+        }
+        System.out.println();
+    }
+}

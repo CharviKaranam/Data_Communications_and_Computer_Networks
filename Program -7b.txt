@@ -1,0 +1,58 @@
+*Program -7b*:
+*Aim:* Implementation of Selective repeat protocols
+*Program:*
+
+import java.io.*;
+import java.net.*;
+import java.util.Random;
+
+public class SelectiveRepeatSimple {
+
+    public static void main(String[] args) throws Exception {
+        new Thread(() -> runServer()).start(); // Start server thread
+        Thread.sleep(500);                     // Wait for server to start
+        runClient();                           // Run client
+    }
+ 
+    static void runServer() {
+        try (ServerSocket server = new ServerSocket(8011);
+             Socket socket = server.accept();
+             DataOutputStream out = new DataOutputStream(socket.getOutputStream());
+             DataInputStream in = new DataInputStream(socket.getInputStream())) {
+
+            int[] frames = {10, 20, 30, 40, 50}; // Sample data
+            out.write(frames.length);           // Send frame count
+            for (int f : frames) out.write(f);  // Send frames
+
+            int lostIndex = in.read();          // Receive lost frame index
+            out.write(frames[lostIndex]);       // Resend lost frame
+            System.out.println("[Server] Resent frame: " + frames[lostIndex]);
+
+        } catch (IOException e) {
+            System.out.println("[Server Error] " + e);
+        }
+    }
+
+    static void runClient() {
+        try (Socket socket = new Socket("localhost", 8011);
+             DataOutputStream out = new DataOutputStream(socket.getOutputStream());
+             DataInputStream in = new DataInputStream(socket.getInputStream())) {
+
+            int count = in.read();              // Read frame count
+            int[] received = new int[count];
+            for (int i = 0; i < count; i++) received[i] = in.read();
+
+            int lost = new Random().nextInt(count); // Simulate loss
+            received[lost] = -1;
+            System.out.println("[Client] Frame lost at index: " + lost);
+
+            out.write(lost);                    // Request retransmission
+            received[lost] = in.read();         // Receive corrected frame
+            System.out.println("[Client] Frame received: " + received[lost]);
+
+        } catch (IOException e) {
+            System.out.println("[Client Error] " + e);
+        }
+    }
+}
+

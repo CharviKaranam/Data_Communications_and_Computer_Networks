@@ -1,0 +1,81 @@
+Program 8:
+
+Aim: 
+Implementation of High-Level Data Link Control 
+
+Program:
+import java.util.Scanner;
+public class HDLC {
+
+    // Simple checksum: XOR of all bits
+    static int calculateChecksum(int[] data) {
+        int checksum = 0;
+        for (int bit : data) {
+            checksum ^= bit;
+        }
+        return checksum;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int[] flag = {0,1,1,1,1,1,1,0};       // Start/End flag
+        int[] address = {0,1,0,1,0,1,0,0};    // 8-bit address
+        int[] control = {0,1,1,0,0,1,1,0};    // 8-bit control
+
+        System.out.print("Enter the length of payload in bits: ");
+        int payloadLength = sc.nextInt();
+        int[] payload = new int[payloadLength];
+
+        System.out.println("Enter payload bits (0 or 1) sequentially:");
+        for (int i = 0; i < payloadLength; i++) {
+            while (true) {
+                int bit = sc.nextInt();
+                if (bit == 0 || bit == 1) {
+                    payload[i] = bit;
+                    break;
+                } else {
+                    System.out.print("Invalid input! Enter 0 or 1: ");
+                }
+            }
+        }
+
+        int checksumBits = 8;
+        int frameLength = flag.length + address.length + control.length + payload.length + checksumBits + flag.length;
+        int[] frame = new int[frameLength];
+
+        int index = 0;
+
+        // Add starting flag
+        for (int bit : flag) frame[index++] = bit;
+
+        // Add address
+        for (int bit : address) frame[index++] = bit;
+
+        // Add control
+        for (int bit : control) frame[index++] = bit;
+
+        // Add payload
+        for (int bit : payload) frame[index++] = bit;
+
+        // Calculate checksum (simple XOR)
+        int checksum = calculateChecksum(payload);
+
+        // Add checksum as 8 bits
+        for (int i = 7; i >= 0; i--) {
+            frame[index++] = (checksum >> i) & 1;
+        }
+
+        // Add ending flag
+        for (int bit : flag) frame[index++] = bit;
+
+        // Print HDLC frame
+        System.out.println("HDLC Frame:");
+        for (int bit : frame) {
+            System.out.print(bit);
+        }
+        System.out.println();
+
+        sc.close();
+    }
+}

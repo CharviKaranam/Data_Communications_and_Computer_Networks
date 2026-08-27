@@ -1,0 +1,37 @@
+Program 11a:
+
+import java.util.Scanner;
+
+public class leakybucket {
+    public static void main(String args[]) throws InterruptedException {
+        int n, incoming, outgoing, store = 0, bucksize;
+        Scanner scan = new Scanner(System.in);
+
+        System.out.println("Enter bucket size, outgoing rate, number of inputs & incoming size:");
+        bucksize = scan.nextInt();
+        outgoing = scan.nextInt();
+        n = scan.nextInt();
+        incoming = scan.nextInt();
+
+        while (n != 0) {
+            System.out.println("Incoming size is " + incoming);
+
+            if (incoming <= (bucksize - store)) {
+                store += incoming;
+                System.out.println("Bucket buffer size is " + store + " out of " + bucksize);
+            } else {
+                System.out.println("Packet loss = " + (incoming - (bucksize - store)));
+                store = bucksize;
+                System.out.println("Bucket buffer size is " + store + " out of " + bucksize);
+            }
+
+            store -= outgoing;
+            System.out.println("After outgoing " + outgoing + " packets left out of " + bucksize + " in buffer");
+
+            n--;
+            Thread.sleep(3000);
+        }
+
+        scan.close();
+    }
+}

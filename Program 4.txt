@@ -1,0 +1,43 @@
+program 4:
+
+AIM :
+ Write a TCL Script to stimulate basic network using ns2 under the following network scenario.
+
+
+Program :
+# Create simulator object
+# Simulate network configuration logic in standard TCL
+
+# Nodes
+set nodes {}
+for {set i 0} {$i < 4} {incr i} {
+    lappend nodes "n$i"
+}
+
+# LAN setup simulation
+set lan_bandwidth "1Mb"
+set lan_delay "10ms"
+puts "Created LAN with nodes: $nodes at $lan_bandwidth and $lan_delay delay"
+
+# Traffic agents simulation
+set udp_source "n0"
+set udp_dest "n1"
+set tcp_source "n2"
+set tcp_dest "n3"
+
+puts "UDP traffic: $udp_source -> $udp_dest"
+puts "TCP traffic: $tcp_source -> $tcp_dest"
+
+# Application setup simulation
+set cbr_packet_size 500
+set cbr_interval 0.005
+puts "Configured CBR: $cbr_packet_size bytes, interval $cbr_interval sec between $udp_source and $udp_dest"
+
+puts "Configured FTP over TCP between $tcp_source and $tcp_dest"
+
+# Scheduling events simulation
+puts "Events:"
+puts "At 1.0s: Start CBR application"
+puts "At 1.5s: Start FTP application"
+puts "At 4.5s: Stop FTP application"
+puts "At 5.0s: Simulation finish"
